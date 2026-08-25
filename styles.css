@@ -1,0 +1,325 @@
+/* ─────────────────────────────────────────────────────────────
+   그 자리의 빛 — available light
+   ───────────────────────────────────────────────────────────── */
+
+:root{
+  --ink:#08090a;
+  --ink-2:#101113;
+  --bone:#ece6da;
+  --dim:rgba(236,230,218,.58);
+  --faint:rgba(236,230,218,.34);
+  --hair:rgba(236,230,218,.16);
+  --amber:#d59a55;
+
+  --display:'Gowun Batang','Nanum Myeongjo',serif;
+  --serif:'Gowun Batang','Nanum Myeongjo',serif;
+  --body:'IBM Plex Sans KR',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+
+  --pad:clamp(1.25rem,4vw,4.5rem);
+  --rail:clamp(2.75rem,5vw,4.75rem);
+  --ease:cubic-bezier(.22,.61,.24,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--bone);
+  font-family:var(--body);
+  font-weight:300;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body.is-loading{overflow:hidden;height:100vh}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--amber);color:var(--ink)}
+
+/* ── 배경 스택 ───────────────────────────────────────────── */
+.stage{position:fixed;inset:0;z-index:0;background:var(--ink)}
+.plate{
+  position:absolute;inset:0;
+  opacity:0;
+  transition:opacity 1.5s var(--ease);
+  will-change:opacity;
+}
+.plate.is-on{opacity:1}
+.plate__img{
+  position:absolute;inset:-2%;
+  background-position:center;
+  background-size:cover;
+  transform:scale(1.005);
+  transition:transform 14s linear;
+  filter:saturate(.9) contrast(1.04);
+}
+.plate.is-on .plate__img{transform:scale(1.09)}
+
+/* ── 화면 위 레이어 ─────────────────────────────────────── */
+.scrim,.vignette,.grain{position:fixed;inset:0;pointer-events:none}
+.scrim{
+  z-index:1;
+  background:
+    linear-gradient(to bottom,rgba(8,9,10,.72) 0%,rgba(8,9,10,.12) 26%,rgba(8,9,10,0) 46%),
+    linear-gradient(to top,rgba(8,9,10,.86) 0%,rgba(8,9,10,.2) 34%,rgba(8,9,10,0) 62%);
+}
+.scrim::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(8,9,10,.88) 0%,rgba(8,9,10,.45) 34%,rgba(8,9,10,0) 66%);
+  transition:transform .9s var(--ease),opacity .9s var(--ease);
+  transform-origin:center;
+}
+body[data-side="right"] .scrim::after{transform:scaleX(-1)}
+.vignette{
+  z-index:2;
+  background:radial-gradient(120% 100% at 50% 45%,rgba(8,9,10,0) 38%,rgba(8,9,10,.5) 82%,rgba(8,9,10,.82) 100%);
+}
+.grain{
+  z-index:3;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  animation:grain 7s steps(6) infinite;
+}
+@keyframes grain{
+  0%{transform:translate3d(0,0,0)}   16%{transform:translate3d(-2%,-3%,0)}
+  33%{transform:translate3d(3%,-2%,0)} 50%{transform:translate3d(-3%,2%,0)}
+  66%{transform:translate3d(2%,3%,0)}  83%{transform:translate3d(-2%,1%,0)}
+  100%{transform:translate3d(0,0,0)}
+}
+
+/* ── 로딩 ───────────────────────────────────────────────── */
+.loader{
+  position:fixed;inset:0;z-index:90;background:var(--ink);
+  display:grid;place-items:center;
+  transition:opacity 1s var(--ease),visibility 1s;
+}
+.loader.is-done{opacity:0;visibility:hidden}
+.loader__inner{display:grid;gap:1.1rem;justify-items:center;width:min(76vw,20rem)}
+.loader__label{font-family:var(--mono);font-size:.66rem;letter-spacing:.42em;color:var(--faint)}
+.loader__bar{width:100%;height:1px;background:var(--hair);overflow:hidden}
+.loader__bar span{display:block;height:100%;width:0;background:var(--bone);transition:width .4s var(--ease)}
+.loader__count{font-family:var(--mono);font-size:.7rem;color:var(--dim);letter-spacing:.12em}
+.loader__count i{color:var(--faint);font-style:normal}
+
+/* ── 상단바 ─────────────────────────────────────────────── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:clamp(.9rem,2.2vw,1.6rem) var(--pad);
+}
+.topbar__mark{font-family:var(--serif);font-size:.95rem;letter-spacing:.2em}
+.topbar__meta{display:flex;align-items:center;gap:.85rem;font-family:var(--mono);font-size:.64rem;letter-spacing:.26em;color:var(--dim)}
+.topbar__meta .sep{width:1.6rem;height:1px;background:currentColor;opacity:.5}
+
+/* ── 왼쪽 레일 ──────────────────────────────────────────── */
+.rail{
+  position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:20;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  gap:1.1rem;padding:0 0 var(--pad);
+  border-right:1px solid var(--hair);
+}
+.rail__title{
+  writing-mode:vertical-rl;font-family:var(--mono);font-size:.6rem;
+  letter-spacing:.4em;color:var(--faint);margin-bottom:auto;
+  padding-top:calc(var(--pad) + 3.4rem);
+}
+.rail__line{width:1px;height:clamp(3rem,9vh,6rem);background:var(--hair);position:relative}
+.rail__line i{position:absolute;inset:0 0 auto;background:var(--amber);height:0;transition:height .6s var(--ease)}
+.rail__count{font-family:var(--mono);font-size:.6rem;color:var(--faint);letter-spacing:.1em}
+.rail__count b{color:var(--bone);font-weight:400}
+
+/* ── 오른쪽 인덱스 ──────────────────────────────────────── */
+.index{
+  position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;
+  display:flex;flex-direction:column;align-items:flex-end;
+  gap:.05rem;padding-right:clamp(.9rem,2vw,1.6rem);
+}
+.index a{
+  display:flex;align-items:center;gap:.6rem;justify-content:flex-end;
+  padding:.32rem 0;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;
+  color:var(--faint);transition:color .4s var(--ease);
+}
+.index a em{
+  font-style:normal;font-family:var(--body);letter-spacing:.02em;font-size:.76rem;
+  max-width:0;overflow:hidden;white-space:nowrap;opacity:0;
+  transition:max-width .55s var(--ease),opacity .4s var(--ease);
+}
+.index a i{display:block;width:.85rem;height:1px;background:currentColor;transition:width .45s var(--ease)}
+.index a:hover{color:var(--bone)}
+.index a:hover em{max-width:11rem;opacity:1}
+.index a.is-on{color:var(--bone)}
+.index a.is-on i{width:2.1rem;background:var(--amber)}
+.index a.is-on em{max-width:11rem;opacity:1}
+
+/* ── 공통 등장 애니메이션 ───────────────────────────────── */
+.r{overflow:hidden;display:block}
+.r>span{
+  display:block;transform:translateY(115%);opacity:0;
+  transition:transform 1.15s var(--ease),opacity 1.15s var(--ease);
+  transition-delay:var(--d,0s);
+}
+.in .r>span,.r.in>span{transform:translateY(0);opacity:1}
+
+/* ── 표제 ───────────────────────────────────────────────── */
+main{position:relative;z-index:10}
+.hero{
+  min-height:100vh;min-height:100svh;
+  display:flex;align-items:flex-start;
+  padding:clamp(4.5rem,9vh,7.5rem) calc(var(--pad) + 3rem) 6rem calc(var(--rail) + var(--pad));
+}
+.hero__body{max-width:min(46rem,74vw)}
+.kicker{font-family:var(--body);font-size:.78rem;letter-spacing:.2em;color:var(--amber);margin:0 0 1.6rem}
+.hero__title{
+  font-family:var(--display);font-weight:400;margin:0;
+  font-size:clamp(2.9rem,9.6vw,7.8rem);line-height:1;letter-spacing:-.02em;
+}
+.hero__title .line{overflow:hidden;display:block}
+.hero__title .line:last-child{padding-left:.14em;color:var(--bone)}
+.hero__lede{
+  margin:2rem 0 0;max-width:30rem;
+  font-size:clamp(.94rem,1.35vw,1.06rem);line-height:2.05;color:var(--dim);
+}
+.hero__cue{
+  display:inline-block;margin-top:3.2rem;
+  font-family:var(--body);font-size:.8rem;letter-spacing:.16em;color:var(--bone);
+}
+.hero__cue span{display:flex;align-items:center;gap:.8rem}
+.hero__cue i{display:block;width:3.4rem;height:1px;background:var(--bone);transform-origin:left;animation:cue 2.6s var(--ease) infinite}
+@keyframes cue{0%,100%{transform:scaleX(.35);opacity:.4}50%{transform:scaleX(1);opacity:1}}
+
+/* ── 장면 ───────────────────────────────────────────────── */
+.place{
+  min-height:100vh;min-height:100svh;
+  display:grid;
+  padding:clamp(5rem,12vh,9rem) calc(var(--pad) + 3rem) clamp(4rem,10vh,7rem) calc(var(--rail) + var(--pad));
+}
+.place[data-pos="tl"]{align-content:start;justify-content:start}
+.place[data-pos="ml"]{align-content:center;justify-content:start}
+.place[data-pos="bl"]{align-content:end;justify-content:start}
+/* 우측 정렬 컷은 오른쪽 인덱스와 겹치므로 여백을 더 준다 */
+.place[data-pos$="r"]{padding-right:calc(var(--pad) + 12rem)}
+.place[data-pos="tr"]{align-content:start;justify-content:end;text-align:right}
+.place[data-pos="mr"]{align-content:center;justify-content:end;text-align:right}
+.place[data-pos="br"]{align-content:end;justify-content:end;text-align:right}
+
+.plate-body{position:relative;max-width:min(38rem,72vw)}
+.plate-num{
+  position:absolute;top:-1.02em;left:-.1em;
+  font-family:var(--mono);font-weight:300;font-size:clamp(4.2rem,10vw,8.4rem);
+  line-height:.9;color:transparent;
+  -webkit-text-stroke:1px rgba(236,230,218,.15);
+  pointer-events:none;user-select:none;
+  opacity:0;transform:translateY(24px);
+  transition:opacity 1.4s var(--ease) .1s,transform 1.4s var(--ease) .1s;
+}
+[data-pos$="r"] .plate-num{left:auto;right:-.14em}
+/* 상단 정렬 컷은 번호가 화면 위로 잘리므로 아래에 둔다 */
+[data-pos^="t"] .plate-num{top:auto;bottom:-.86em}
+.in .plate-num{opacity:1;transform:translateY(0)}
+
+.plate-meta{
+  position:relative;margin:0 0 1.1rem;
+  font-size:.8rem;color:var(--amber);
+}
+.plate-meta>span{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+[data-pos$="r"] .plate-meta>span{justify-content:flex-end}
+.plate-meta b{
+  font-family:var(--mono);font-weight:400;font-size:.72rem;
+  letter-spacing:.12em;color:var(--amber);
+}
+.plate-meta s{text-decoration:none;width:1.1rem;height:1px;background:var(--hair);flex:none}
+.plate-meta i{color:var(--faint);font-style:normal;letter-spacing:.02em}
+
+.plate-title{
+  position:relative;margin:0;font-family:var(--serif);font-weight:400;
+  font-size:clamp(2.1rem,5.4vw,4.3rem);line-height:1.14;letter-spacing:-.015em;
+  text-shadow:0 2px 40px rgba(8,9,10,.6);
+}
+.plate-text{
+  position:relative;
+  margin:1.5rem 0 0;max-width:28rem;
+  font-size:clamp(.92rem,1.25vw,1.02rem);line-height:2.05;color:var(--dim);
+  text-shadow:0 1px 24px rgba(8,9,10,.7);
+}
+[data-pos$="r"] .plate-text{margin-left:auto}
+.plate-tag{
+  position:relative;margin-top:1.8rem;
+  font-family:var(--body);font-size:.76rem;letter-spacing:.02em;color:var(--faint);
+}
+.plate-tag u{text-decoration:none}
+.plate-tag u + u::before{content:'·';margin:0 .55rem;color:var(--hair)}
+
+/* ── 판권 ───────────────────────────────────────────────── */
+.colophon{
+  position:relative;z-index:10;background:var(--ink);
+  padding:clamp(6rem,16vh,11rem) calc(var(--pad) + 2rem) clamp(3rem,8vh,5rem) calc(var(--rail) + var(--pad));
+  border-top:1px solid var(--hair);
+}
+.colophon__grid{display:grid;gap:clamp(2.6rem,6vw,5rem);max-width:66rem}
+.colophon__lead h2{
+  font-family:var(--display);font-weight:400;margin:0;
+  font-size:clamp(2rem,6vw,4rem);line-height:1.14;letter-spacing:-.015em;
+}
+.colophon__lead p{margin:1.4rem 0 0;max-width:34rem;color:var(--dim);line-height:2.05}
+.colophon__facts{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));
+  gap:1.4rem 2rem;margin:0;padding-top:2rem;border-top:1px solid var(--hair);
+}
+.colophon__facts dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.26em;color:var(--faint);margin-bottom:.55rem}
+.colophon__facts dd{margin:0;font-size:.9rem;color:var(--bone)}
+.colophon__note{
+  margin:0;padding-top:1.8rem;border-top:1px solid var(--hair);
+  font-size:.82rem;line-height:2.05;color:var(--dim);max-width:36rem;
+}
+.colophon__top{
+  display:inline-flex;align-items:center;gap:.75rem;margin-top:2.6rem;
+  font-size:.8rem;letter-spacing:.02em;color:var(--faint);
+  transition:color .4s var(--ease);
+}
+.colophon__top:hover{color:var(--bone)}
+.colophon__top i{display:block;width:2.6rem;height:1px;background:currentColor}
+
+/* ── 반응형 ─────────────────────────────────────────────── */
+@media (max-width:900px){
+  :root{--rail:0rem}
+  .rail{display:none}
+  .index{gap:0;padding-right:.7rem}
+  .index a em{display:none}
+  .index a{font-size:.55rem;gap:.4rem}
+  .hero,.place{padding-left:var(--pad);padding-right:calc(var(--pad) + 3.2rem)}
+  .colophon{padding-left:var(--pad)}
+  .place[data-pos$="r"]{justify-content:start;text-align:left;padding-right:calc(var(--pad) + 3.2rem)}
+  .place[data-pos$="r"] .plate-meta>span{justify-content:flex-start}
+  .place[data-pos$="r"] .plate-num{left:-.14em;right:auto}
+  .place[data-pos$="r"] .plate-text{margin-left:0}
+  .place{align-content:end}
+  .scrim::after{opacity:.55}
+  body[data-side="right"] .scrim::after{transform:none}
+  .topbar__meta span:last-child{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .grain{animation:none}
+  .plate__img,.plate.is-on .plate__img{transition:none;transform:scale(1.02)}
+  .r>span{transform:none;opacity:1}
+  .hero__cue i{animation:none}
+}
+
+/* ── 글자 뒤 국소 감광 ─────────────────────────────────────
+   사진마다 밝은 띠(노을·형광등·눈길)가 글자 자리를 지나간다.
+   측면 스크림만으로는 부족해서 텍스트 블록 자체에 그림자를 깐다. */
+.hero__body,.plate-body{isolation:isolate}
+.hero__body::before,.plate-body::before{
+  content:'';position:absolute;z-index:-1;pointer-events:none;
+  inset:-5rem -10rem -4rem -7rem;
+  background:radial-gradient(62% 72% at 32% 50%,rgba(8,9,10,.74),rgba(8,9,10,.36) 52%,rgba(8,9,10,0) 78%);
+}
+.hero__body::before{
+  inset:-6rem -14rem -5rem -8rem;
+  background:linear-gradient(104deg,rgba(8,9,10,.86) 0%,rgba(8,9,10,.6) 42%,rgba(8,9,10,.18) 70%,rgba(8,9,10,0) 88%);
+}
+[data-pos$="r"] .plate-body::before{
+  inset:-5rem -7rem -4rem -10rem;
+  background:radial-gradient(62% 72% at 68% 50%,rgba(8,9,10,.74),rgba(8,9,10,.36) 52%,rgba(8,9,10,0) 78%);
+}
+.hero__body{position:relative}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그 자리의 빛 — 사람이 있던 열 곳</title>
+<meta name="description" content="있던 빛으로만 찍은 열 장. 새벽 국밥집부터 겨울 밤 정류장까지, 사람이 머문 자리의 기록.">
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308090a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d59a55'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans+KR:wght@200;300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 로딩 -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__inner">
+    <div class="loader__label">AVAILABLE&nbsp;LIGHT</div>
+    <div class="loader__bar"><span id="loaderFill"></span></div>
+    <div class="loader__count"><span id="loaderNum">0</span><i>/10</i></div>
+  </div>
+</div>
+
+<!-- 배경 스택 -->
+<div class="stage" id="stage" aria-hidden="true"></div>
+<div class="scrim"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<!-- 상단 -->
+<header class="topbar">
+  <a class="topbar__mark" href="#top">그 자리의 빛</a>
+  <div class="topbar__meta">
+    <span id="clock">--:--</span>
+    <span class="sep"></span>
+    <span>10 PLACES</span>
+  </div>
+</header>
+
+<!-- 왼쪽 세로 레일 -->
+<div class="rail">
+  <div class="rail__title">AVAILABLE LIGHT · 2026</div>
+  <div class="rail__line"><i id="railFill"></i></div>
+  <div class="rail__count"><b id="railNum">00</b>/10</div>
+</div>
+
+<!-- 오른쪽 인덱스 -->
+<nav class="index" id="index" aria-label="장소 목록"></nav>
+
+<main id="top">
+
+  <!-- 표제 -->
+  <section class="hero" data-shot="3">
+    <div class="hero__body">
+      <p class="kicker r"><span>있던 빛으로만 찍은 열 장</span></p>
+      <h1 class="hero__title">
+        <span class="line r"><span>그 자리의</span></span>
+        <span class="line r"><span>빛</span></span>
+      </h1>
+      <p class="hero__lede r"><span>조명을 세우지 않았다. 새벽 네 시의 형광등, 젖은 골목의 간판, 천막에 매달린 알전구 하나.
+      이미 그 자리에 있던 빛만으로 사람이 머문 열 곳을 찍었다.</span></p>
+      <a class="hero__cue r" href="#p1"><span><i></i>아래로</span></a>
+    </div>
+  </section>
+
+  <!-- 장소들: JS가 채운다 -->
+  <div id="places"></div>
+
+  <!-- 판권 -->
+  <section class="colophon">
+    <div class="colophon__grid">
+      <div class="colophon__lead">
+        <h2>열 곳을 다 지났다</h2>
+        <p>빛은 어디에나 이미 있었다. 우리가 한 일은 그 앞에 조금 오래 서 있는 것뿐이다.</p>
+      </div>
+      <dl class="colophon__facts">
+        <div><dt>수록</dt><dd>사진 10점</dd></div>
+        <div><dt>조명</dt><dd>현장광 전용 · 인공 조명 없음</dd></div>
+        <div><dt>기기</dt><dd>휴대전화 카메라</dd></div>
+        <div><dt>제작</dt><dd>2026</dd></div>
+      </dl>
+      <p class="colophon__note">
+        수록된 사진은 모두 생성 모델로 만든 이미지다. 화면에 보이는 사람은 실제 인물이 아니며,
+        어떤 장면도 실제로 촬영된 일이 없다.
+      </p>
+      <a class="colophon__top" href="#top"><i></i>처음으로</a>
+    </div>
+  </section>
+</main>
+
+<script src="main.js"></script>
+</body>
+</html>

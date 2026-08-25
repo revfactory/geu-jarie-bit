@@ -1,0 +1,7 @@
+.DS_Store
+._*
+.playwright-mcp/
+.shot/
+
+# codex 이미지 생성 세션 로그
+.codex-imagegen-logs/
